@@ -6,6 +6,7 @@
 <meta property="og:description" content="Learn the handpan in your browser. Ten short beginner lessons, an on-screen pan you can play, and a choice of scales.">
 <meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23271430'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23f5b82e'/%3E%3Cg fill='%23ff7657'%3E%3Ccircle cx='16' cy='6' r='2.6'/%3E%3Ccircle cx='16' cy='26' r='2.6'/%3E%3Ccircle cx='6' cy='16' r='2.6'/%3E%3Ccircle cx='26' cy='16' r='2.6'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f5b82e,#321a38);--ink:light-dark(#271430,#fdf0dc);--low:light-dark(#fff,#231127);--line:light-dark(#27143033,#fdf0dc33);--btn:light-dark(#271430,#fdf0dc);--btnink:light-dark(#fff,#271430);--soft:light-dark(#ffffff70,#ffffff14);--R:#ff7657;--L:#8fdcff}
@@ -52,7 +53,7 @@ header h1{font-size:clamp(28px,4vw,40px)}
 </style>
 <section class="band stage"><div class="in">
  <header><h1>Handpan practice</h1>
-  <div class="row"><label for="scale">Pan</label><select id="scale"></select><button id="flip" aria-pressed="false">Swap sides</button></div></header>
+  <div class="row"><label for="scale">Pan</label><select id="scale"></select><button id="flip" aria-pressed="false">Swap sides</button><a href="/guide" style="color:inherit;font-weight:600;padding:10px 0;text-underline-offset:3px">Beginner's guide</a></div></header>
  <form id="own" class="row" style="grid-column:1/-1" hidden><label for="notes">Your pan's notes, centre first, then low to high</label><input type="text" id="notes" style="flex:1 1 260px" autocomplete="off" spellcheck="false"><button>Use these notes</button><span id="ownmsg" role="status"></span></form>
  <div><svg id="pan" viewBox="0 0 500 500" role="group" aria-label="Handpan, seen from above. The bottom edge is nearest you."></svg>
   <p class="hint">The bottom edge is nearest you. Tap the steel between notes for a “tak”.<span class="keys"> The small letters are keyboard keys; G or H plays a tak.</span></p></div>
@@ -129,6 +130,7 @@ const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const parse=t=>{const o=t.trim().split(/[\s,\/|]+/).map(x=>{const m=/^([A-Ga-g])([#b♯♭]?)([2-5])$/.exec(x);if(!m)return null;
  const a={'#':'♯','♯':'♯','b':'♭','♭':'♭','':''}[m[2]],L=m[1].toUpperCase(),k={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[L]+(a==='♯'?1:a==='♭'?-1:0)+12*(+m[3]+1);
  return{name:L+a,full:L+a+m[3],f:440*2**((k-69)/12)}});return o.every(Boolean)&&o.length>=7&&o.length<=10?o:null};
+const wanted=()=>{const h=location.hash.slice(1);return h!=='own'&&Object.hasOwn(PANS,h)?h:null};if(wanted()){S.pan=wanted();save()}
 let notes=(S.pan==='own'&&parse(S.own))||parse(PANS[S.pan][1])||parse(PANS.kurd[1]);
 
 /* sound */
@@ -233,6 +235,7 @@ $('notes').value=S.own||PANS.ckurd[1];$('own').hidden=S.pan!=='own';
 $('scale').onchange=e=>{S.pan=e.target.value;save();$('own').hidden=S.pan!=='own';notes=S.pan==='own'?parse($('notes').value)||notes:parse(PANS[S.pan][1]);repan()};
 $('own').onsubmit=e=>{e.preventDefault();const n=parse($('notes').value);if(!n){$('ownmsg').textContent='Please enter 7 to 10 notes with octave numbers, such as D3 A3 Bb3 C4.';return}S.own=$('notes').value;notes=n;save();$('ownmsg').textContent='Your pan is ready.';repan()};
 $('flip').onclick=()=>{S.flip=!S.flip;save();repan()};
+addEventListener('hashchange',()=>{if(wanted()){$('scale').value=wanted();$('scale').dispatchEvent(new Event('change'))}});
 repan();
 }
 </script></body></html>

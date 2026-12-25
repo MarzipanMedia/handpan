@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Handpan practice</title>
+<meta name="description" content="Learn the handpan in your browser. Ten short beginner lessons, an on-screen pan you can play, and a choice of scales.">
+<meta property="og:title" content="Handpan practice">
+<meta property="og:description" content="Learn the handpan in your browser. Ten short beginner lessons, an on-screen pan you can play, and a choice of scales.">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5b82e,#321a38);--ink:light-dark(#271430,#fdf0dc);--low:light-dark(#fff,#231127);--line:light-dark(#27143033,#fdf0dc33);--btn:light-dark(#271430,#fdf0dc);--btnink:light-dark(#fff,#271430);--soft:light-dark(#ffffff70,#ffffff14);--R:#ff7657;--L:#8fdcff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.08;margin:0}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:20px}p{margin:0;max-width:66ch}
+.band{padding:clamp(20px,3vw,48px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=text]{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);padding:8px 14px}
+button{cursor:pointer;font-weight:600}select option{color:#271430;background:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.go{background:var(--btn);color:var(--btnink);border-color:transparent;padding-inline:26px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.stage .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px clamp(20px,3.5vw,56px);align-items:start}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,40px)}
+#pan{width:100%;max-width:600px;display:block;margin:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#pan text{pointer-events:none;font-family:Gabarito,sans-serif;text-anchor:middle;fill:#fff}
+#pan .key{font:600 13px Figtree,sans-serif;fill:#ffffffb8}
+#pan g[role=button]{cursor:pointer;outline:none}#pan g[role=button]:focus-visible .edge{stroke:#fff;stroke-width:4}
+.lit,.mark{pointer-events:none}.hint{font-size:14px;text-align:center;margin:6px auto 0}
+.keys{display:none}@media(hover:hover) and (pointer:fine){.keys{display:inline}}
+.les{display:grid;gap:14px}
+.les h2 small{display:block;font:600 15px Figtree,sans-serif;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:none;padding:8px 4px}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.seg button:focus-visible{outline-offset:-5px}
+.tempo{display:flex;align-items:center;gap:10px;flex:1 1 190px}.tempo input{flex:1;accent-color:var(--ink);min-height:44px}
+.tempo output{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#strip{background:#271430;color:#fff;border-radius:16px;padding:12px;display:grid;gap:12px}
+.bar{display:grid;gap:4px;grid-template-columns:18px repeat(var(--c),minmax(0,1fr));font-weight:700;font-size:14px;align-items:center}
+.bar b{height:30px;border-radius:8px;display:grid;place-items:center;background:#ffffff12;font-size:13px}
+.bar b.R{background:var(--R);color:#271430}.bar b.L{background:var(--L);color:#271430}
+.bar b.g{background:none;border:2px solid var(--R);color:#fff}.bar b.g.L{border-color:var(--L)}
+.bar .now{box-shadow:0 0 0 3px #fff}.bar .beat{background:#ffffff26}.bar b.hit{opacity:.45}
+#say{min-height:52px;font-weight:600;font-size:17px}
+@media(max-width:640px){.stage .in{grid-template-columns:minmax(0,1fr)}#pan{max-width:440px}}
+</style>
+<section class="band stage"><div class="in">
+ <header><h1>Handpan practice</h1>
+  <div class="row"><label for="scale">Pan</label><select id="scale"></select><button id="flip" aria-pressed="false">Swap sides</button></div></header>
+ <form id="own" class="row" style="grid-column:1/-1" hidden><label for="notes">Your pan's notes, centre first, then low to high</label><input type="text" id="notes" style="flex:1 1 260px" autocomplete="off" spellcheck="false"><button>Use these notes</button><span id="ownmsg" role="status"></span></form>
+ <div><svg id="pan" viewBox="0 0 500 500" role="group" aria-label="Handpan, seen from above. The bottom edge is nearest you."></svg>
+  <p class="hint">The bottom edge is nearest you. Tap the steel between notes for a “tak”.<span class="keys"> The small letters are keyboard keys; G or H plays a tak.</span></p></div>
+ <div class="les">
+  <h2><small id="num"></small><span id="name"></span></h2>
+  <p id="what"></p>
+  <div id="teach" class="les">
+   <div class="seg" role="group" aria-label="Way to practise"><button data-m="watch">Watch</button><button data-m="step">My pace</button><button data-m="along">Play along</button></div>
+   <div id="strip" aria-label="The pattern, right hand above, left hand below"></div>
+   <div class="row"><button class="go" id="go">Start</button><div class="tempo" id="tempo"><label for="bpm">Speed</label><input type="range" id="bpm" min="30" max="120" step="2"><output id="bpmo" for="bpm"></output></div></div>
+  </div>
+  <div id="jam" class="les" hidden>
+   <p id="idea" style="font:500 24px/1.2 Gabarito,sans-serif"></p>
+   <div class="row"><button id="newidea">Another idea</button><button class="go" id="rec">Record</button><button id="play" disabled>Play it back</button></div>
+  </div>
+  <p id="say" role="status"></p>
+  <div class="row"><button id="prev">Previous</button><button id="next">Next lesson</button></div>
+ </div>
+</div></section>
+
+<style>
+.low{background:var(--low)}
+#list{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 40px}
+#list button{width:100%;text-align:start;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:none;padding:14px 4px}
+#list i{font:700 24px Gabarito,sans-serif}#list small{display:block;font-weight:400;font-size:14px}
+#list [aria-current=true]{background:var(--soft);box-shadow:inset 0 0 0 100px light-dark(#f5b82e55,#ffffff12)}
+#list em{font-style:normal;font-size:14px;font-weight:700}
+</style>
+<section class="band low"><div class="in"><h2>Ten small lessons</h2><p style="margin-top:8px">Go in order, or jump about. A lesson is marked played once you get through it a single time.</p><ol id="list"></ol></div></section>
+
+<style>
+.real{background:#6b2d5c;color:#fff}.real .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:26px 40px;margin-top:24px}
+.real h3{margin-bottom:6px}.ten{display:grid;grid-template-columns:2fr 5fr 3fr;gap:4px;margin-top:14px;color:#271430}
+.ten div{background:var(--R);padding:12px;border-radius:12px 4px 4px 12px}.ten div+div{background:#f5b82e;border-radius:4px}.ten div+div+div{background:var(--L);border-radius:4px 12px 12px 4px}
+.ten b{display:block;font:700 24px/1.1 Gabarito,sans-serif}
+@media(max-width:520px){.ten{grid-template-columns:1fr}.ten div{border-radius:10px!important}}
+</style>
+<section class="band real"><div class="in"><h2>When you have a real pan in your lap</h2>
+<div class="g">
+<div><h3>Touch and leave</h3><p>Let your finger bounce off, as if the steel were hot. If it stays down, it stops the note from ringing.</p></div>
+<div><h3>Use the finger pad</h3><p>Play with the pad of your index finger or the side of your thumb. Keep your wrist loose and let the hand drop.</p></div>
+<div><h3>Play softly</h3><p>If a note sounds harsh, use less force. Hitting hard can knock a handpan out of tune.</p></div>
+<div><h3>Look after the steel</h3><p>Take off rings and bracelets. Wipe the pan dry after playing, and keep it out of hot cars and direct sun.</p></div>
+</div>
+<h3 style="margin-top:34px">An easy ten minutes</h3>
+<div class="ten"><div><b>2 min</b>Slow single notes, listening to each one fade</div><div><b>5 min</b>One lesson, slower than you think you need</div><div><b>3 min</b>Free play, with nothing to get right</div></div>
+<p style="margin-top:22px">This page can't hear a real pan. To practise with one, choose Watch and play beside it; feedback only follows taps and keys here. Pans differ, so if your notes sit the other way round, press Swap sides.</p>
+</div></section>
+<footer class="band" style="padding-block:14px;background:#271430;color:#fff"><div class="in">Made by <a href="https://marzipan.com.au" style="color:inherit;font-weight:700;display:inline-block;padding:10px 0">Marzipan</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const PANS={ckurd:['C Kurd 9','C3 G3 Ab3 Bb3 C4 D4 Eb4 F4 G4'],kurd:['D Kurd (most common)','D3 A3 Bb3 C4 D4 E4 F4 G4 A4'],celtic:['D Celtic minor','D3 A3 C4 D4 E4 F4 G4 A4'],integral:['D Integral','D3 A3 Bb3 C4 D4 E4 F4 A4'],hijaz:['D Hijaz','D3 A3 Bb3 C#4 D4 E4 F4 G4 A4'],pygmy:['F Low Pygmy','F3 G3 Ab3 C4 Eb4 F4 G4 Ab4 C5'],own:['My own pan…','']};
+// Pattern tokens: target + hand. 0 = ding, 1-6 = notes low to high, T = tak, g = ghost tap, - = rest.
+const LESSONS=[
+{n:'Meet the ding',s:'One note, both hands',w:'The big note in the middle is called the ding. Play it with your right hand, then your left, and let each one ring before the next.',p:'0R - 0L - 0R - 0L -',sub:1,c:8,b:60},
+{n:'Walk up the scale',s:'Low to high, hand to hand',w:'The notes climb in a zigzag, starting nearest you. Each side has its own hand, so your hands simply take turns.',p:'up',sub:1,c:8,b:56},
+{n:'Up and back down',s:'The whole pan, both ways',w:'Climb the zigzag, then come home the same way. The turn at the top is the tricky bit, so take your time there.',p:'updown',sub:1,c:8,b:60},
+{n:'Your first groove',s:'Ding underneath, melody on top',w:'The ding keeps the pulse while the outer notes drift over it. Your hands alternate all the way through.',p:'0R 2L 5R 4L 0R 4L 3R 2L',sub:2,c:8,b:50},
+{n:'Add a tak',s:'A dry tap for the backbeat',w:'A tak is a light finger slap on the steel between notes. Think of it as the snare drum: it lands on beats two and four.',p:'0R 2L TR 4L 0R 4L TR 2L',sub:2,c:8,b:50},
+{n:'Sway in six',s:'A rocking, waltz-like feel',w:'Count “one two three, four five six” and lean gently on one and four. This one feels lovely slow.',p:'0R 2L 3R 4L 3R 2L',sub:3,c:6,b:40},
+{n:'Ghost taps',s:'Quiet taps that fill the gaps',w:'Ghost taps are barely there. They keep both hands moving so that your timing stays steady between the real notes.',p:'0R gL 3R gL TR gL 5R 4L',sub:2,c:8,b:50},
+{n:'The rolling pattern',s:'Right left right right, left right left left',w:'Drummers call this a paradiddle. Playing one hand twice swaps which hand leads, and makes simple notes sound flowing.',p:'0R 4L 3R 3R 0L 5R 4L 4L',sub:2,c:8,b:44},
+{n:'A longer phrase',s:'Sixteen steps, two halves',w:'The first half circles the high notes; the second half travels home. Learn each row by itself, then join them up.',p:'0R 4L 5R 4L 1R 4L 5R 4L 3R 6L 5R 6L 1R 2L 3R 2L',sub:2,c:8,b:48},
+{n:'Free play',s:'Record yourself, no wrong notes',w:'All the notes on a handpan are chosen to sit well together, so wander. Here is somewhere to start:',jam:1}];
+const IDEAS=['Use only three notes. Any three.','Play the ding, then wait until it has nearly faded.','Ask a question with your right hand. Answer with your left.','Start at the top and take the longest way down.','Keep a slow ding going and add one note at a time.','Play something as quietly as you can.','Repeat one small phrase four times, then change its last note.','Match the pace of your breathing.'];
+const LS='handpan-practice';let S={les:0,mode:'watch',pan:'kurd',own:'',flip:false,done:[],bpm:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+if(!LESSONS[S.les])S.les=0;if(!PANS[S.pan])S.pan='kurd';
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+/* notes */
+const parse=t=>{const o=t.trim().split(/[\s,\/|]+/).map(x=>{const m=/^([A-Ga-g])([#b♯♭]?)([2-5])$/.exec(x);if(!m)return null;
+ const a={'#':'♯','♯':'♯','b':'♭','♭':'♭','':''}[m[2]],L=m[1].toUpperCase(),k={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[L]+(a==='♯'?1:a==='♭'?-1:0)+12*(+m[3]+1);
+ return{name:L+a,full:L+a+m[3],f:440*2**((k-69)/12)}});return o.every(Boolean)&&o.length>=7&&o.length<=10?o:null};
+let notes=(S.pan==='own'&&parse(S.own))||parse(PANS[S.pan][1])||parse(PANS.kurd[1]);
+
+/* sound */
+let ac,out;const audio=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const comp=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.75;
+ const len=ac.sampleRate*2.2|0,ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
+ const cv=ac.createConvolver(),wet=ac.createGain();cv.buffer=ir;wet.gain.value=.22;out.connect(comp);out.connect(cv);cv.connect(wet);wet.connect(comp);comp.connect(ac.destination)}
+ if(ac.state!=='running')ac.resume().catch(()=>{});return ac};
+const tone=(f,v,t,d)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)};
+let nb;const noise=(v,t,freq,d)=>{if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.2|0,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;q.type='bandpass';q.frequency.value=freq;q.Q.value=.9;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q);q.connect(g);g.connect(out);s.start(t);s.stop(t+d+.02)};
+const sound=(k,t,v=1)=>{audio();t=Math.max(t??0,ac.currentTime);
+ if(k==='T'){noise(.7*v,t,2100,.07);tone(240,.18*v,t,.09)}else if(k==='g')noise(.2*v,t,1300,.05);
+ else if(k==='click')tone(1250,.13*v,t,.05);
+ else{const f=notes[k].f,d=k===0?4.2:3.1;tone(f,.36*v,t,d);tone(f*2.001,.17*v,t,d*.65);tone(f*2.998,.075*v,t,d*.4);tone(f*5.1,.02*v,t,.18);noise(.07*v,t,1700,.03)}};
+
+/* pan */
+const side=i=>(i%2?1:-1)*(S.flip?-1:1),keyOf=i=>i===0?'space':((side(i)>0?'jkl;\'':'fdsa')[(i-1)>>1]||'');
+const hand=h=>S.flip?(h==='R'?'L':'R'):h;
+const at=(a,r,s)=>[250+s*r*Math.sin(a),250+r*Math.cos(a)];
+let lits={},spots={};
+const drawPan=()=>{const n=notes.length-1,st=2*Math.PI/n;let h=`<defs>
+<radialGradient id="sh" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#9a93a8"/><stop offset=".45" stop-color="#5b5570"/><stop offset="1" stop-color="#2a2238"/></radialGradient>
+<radialGradient id="fi" cx=".6" cy=".72" r=".8"><stop offset="0" stop-color="#857c96"/><stop offset="1" stop-color="#3c3450"/></radialGradient>
+<radialGradient id="dg" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#b9b1c4"/><stop offset="1" stop-color="#474059"/></radialGradient></defs>
+<ellipse cx="258" cy="262" rx="234" ry="234" fill="#000" opacity=".22"/>
+<g id="shell" style="cursor:pointer"><circle cx="250" cy="250" r="236" fill="#1d1628"/><circle cx="250" cy="250" r="230" fill="url(#sh)"/><path d="M62 150A213 213 0 0 1 250 30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/></g>`;
+ spots={};
+ for(const s of[1,-1]){const[x,y]=at(2*st,208,s);spots[s>0?'R':'L']=[x,y];h+=`<circle cx="${x}" cy="${y}" r="13" fill="#ffffff14" stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="3 4" pointer-events="none"/><circle class="lit" data-l="T${s>0?'R':'L'}" cx="${x}" cy="${y}" r="17" fill="#fff" opacity="0"/>`}
+ for(let i=1;i<=n;i++){const k=(i-1)>>1,a=(k+.5)*st,s=i===n&&n%2?1:side(i),[x,y]=at(a,149,s),z=(50-i*1.7)*Math.min(1,8/n),r=Math.atan2(-s*Math.sin(a),Math.cos(a))*180/Math.PI,e=`cx="${x}" cy="${y}" transform="rotate(${r} ${x} ${y})"`;
+  h+=`<g role="button" tabindex="0" data-k="${i}" aria-label="${notes[i].full}, note ${i}"><ellipse class="edge" ${e} rx="${z}" ry="${z*.8}" fill="url(#fi)" stroke="#1d162899" stroke-width="2"/><ellipse ${e} rx="${z*.45}" ry="${z*.36}" fill="#2a223866" stroke="#ffffff30"/><ellipse class="lit" data-l="${i}" ${e} rx="${z}" ry="${z*.8}" opacity="0"/><text x="${x}" y="${y+6}" font-size="20">${notes[i].name}</text><text class="key keys" x="${x}" y="${y+22}">${keyOf(i).toUpperCase()}</text></g>`}
+ h+=`<g role="button" tabindex="0" data-k="0" aria-label="${notes[0].full}, the ding"><circle class="edge" cx="250" cy="250" r="62" fill="url(#fi)" stroke="#1d162899" stroke-width="2"/><circle cx="250" cy="250" r="36" fill="url(#dg)"/><circle class="lit" data-l="0" cx="250" cy="250" r="62" opacity="0"/><text x="250" y="258" font-size="26">${notes[0].name}</text><text class="key keys" x="250" y="276">space</text></g><g id="mark" class="mark"></g>`;
+ $('pan').innerHTML=h;lits={};document.querySelectorAll('#pan [data-l]').forEach(e=>lits[e.dataset.l]=e)};
+const flash=(k,h)=>{const sh=k==='T'||k==='g',e=lits[sh?'T'+(h||'R'):k];if(!e)return;e.style.fill=h?`var(--${h})`:'#fff';e.getAnimations().forEach(a=>a.cancel());e.animate([{opacity:k==='g'?.45:.85},{opacity:0}],{duration:sh?260:650,easing:'ease-out'})};
+const mark=st=>{const m=$('mark');if(!st){m.innerHTML='';return}const h=hand(st.h),e=lits[isShell(st.k)?'T'+h:st.k],c=e.cloneNode();c.removeAttribute('data-l');c.setAttribute('class','');c.setAttribute('opacity','1');c.style.cssText=`fill:none;stroke:var(--${h});stroke-width:6`;
+ const x=+e.getAttribute('cx'),y=+e.getAttribute('cy'),dy=isShell(st.k)?0:st.k===0?-48:-30;
+ m.innerHTML=`<circle cx="${x}" cy="${y+dy}" r="13" fill="var(--${h})"/><text x="${x}" y="${y+dy+5}" font-size="15" style="fill:#271430">${h}</text>`;m.prepend(c)};
+const isShell=k=>k==='T'||k==='g';
+
+/* lesson */
+let L,steps=[],run=null,rec=null,take=[],playT=[];
+const word=k=>k==='T'?'a tak':k==='g'?'a ghost tap':k===0?'the ding ('+notes[0].name+')':notes[k].full,hw=h=>hand(h)==='R'?'right':'left';
+const build=()=>{const n=notes.length-1;let p=L.p||'';if(p==='up'||p==='updown'){const u=[...Array(n+1).keys()],q=p==='up'?u:[...u,...u.slice(1,-1).reverse()];p=q.map((k,i)=>k+(k===0?'L':k%2?'R':'L')).join(' ')}
+ steps=p.split(' ').filter(Boolean).map(x=>x==='-'?null:{k:/\d/.test(x[0])?+x[0]:x[0],h:x[1]})};
+const strip=()=>{let h='';for(let a=0;a<steps.length;a+=L.c){h+=`<div class="bar" style="--c:${L.c}">`;for(const H of['R','L']){h+=`<span>${H}</span>`;for(let i=a;i<a+L.c;i++){const s=steps[i],on=s&&hand(s.h)===H;h+=i<steps.length?`<b data-i="${i}" class="${on?H+(s.k==='g'?' g':''):i%L.sub===0&&L.sub>1?'beat':''}">${on?(s.k==='T'?'tak':s.k==='g'?'·':notes[s.k].name):''}</b>`:'<i></i>'}}h+='</div>'}$('strip').innerHTML=h};
+const now=i=>{document.querySelectorAll('#strip .now').forEach(e=>e.classList.remove('now'));if(i!=null)document.querySelectorAll(`#strip [data-i="${i}"].R,#strip [data-i="${i}"].L`).forEach(e=>e.classList.add('now'))};
+const say=t=>$('say').textContent=t;
+const READY={watch:'Press Start, then just watch and listen. Nothing to do yet.',step:'Press Start. I’ll ring the next note and wait for you.',along:'Press Start. You’ll hear a count-in, then the pattern played softly under you.'};
+const list=()=>{$('list').innerHTML=LESSONS.map((l,i)=>`<li><button data-go="${i}" aria-current="${i===S.les}"><i>${i+1}</i><span>${l.n}<small>${l.s}</small></span><em>${S.done.includes(i)?'Played':''}</em></button></li>`).join('')};
+const done=()=>{if(!S.done.includes(S.les)){S.done.push(S.les);save();list()}};
+const bpm=()=>S.bpm[S.les]||L.b||60;
+const load=(i)=>{stop();S.les=i;save();L=LESSONS[i];$('num').textContent=`Lesson ${i+1} of ${LESSONS.length}`;$('name').textContent=L.n;$('what').textContent=L.w;
+ $('teach').hidden=!!L.jam;$('jam').hidden=!L.jam;$('prev').disabled=!i;$('next').disabled=i===LESSONS.length-1;build();
+ if(L.jam){$('idea').textContent=IDEAS[0];say('')}else{strip();$('bpm').value=bpm();$('bpmo').textContent=bpm()+' beats a minute';modeUI()}list()};
+const modeUI=()=>{document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$('tempo').hidden=S.mode==='step';if(!run)say(READY[S.mode])};
+function stop(){if(run){clearInterval(run.iv);cancelAnimationFrame(run.raf);run=null}playT.forEach(clearTimeout);playT=[];if(rec)endRec();$('go').textContent='Start';if($('mark'))mark(null);now(null);document.querySelectorAll('#strip .hit').forEach(e=>e.classList.remove('hit'))}
+const start=()=>{stop();audio();$('go').textContent='Stop';
+ if(S.mode==='step'){run={step:0,slips:0};aim();return}
+ const R=run={i:0,t:ac.currentTime+.15,q:[],exp:[],loop:0,along:S.mode==='along'},sub=L.sub;
+ if(R.along){const cn=sub===3?2:4;for(let c=0;c<cn;c++){sound('click',R.t);const left=cn-c;R.q.push({t:R.t,f:()=>say(`Ready… ${left}`)});R.t+=60/bpm()}}else say('Watch which hand moves, and where.');
+ const sched=()=>{while(R.t<ac.currentTime+.14){const i=R.i%steps.length,s=steps[i],lp=R.i/steps.length|0,t=R.t;
+   if(i%sub===0&&R.along)sound('click',t,i?.7:1.2);
+   if(s){sound(s.k,t,R.along?.4:.9);if(R.along)R.exp.push({t,s,i,lp,ok:false})}
+   R.q.push({t,f:()=>{if(i===0)document.querySelectorAll('#strip .hit').forEach(e=>e.classList.remove('hit'));if(R.along&&R.i<=steps.length&&i===0)say('Off you go.');now(i);if(s)flash(s.k,hand(s.h))}});
+   R.t+=60/bpm()/sub;R.i++}};
+ const lat=ac.outputLatency||0;const fr=()=>{if(run!==R)return;const c=ac.currentTime-lat;while(R.q.length&&R.q[0].t<=c)R.q.shift().f();
+   if(R.along){const e=R.exp.filter(x=>x.lp===R.loop),need=steps.filter(Boolean).length;if(e.length===need&&c>e[need-1].t+.2){const ok=e.filter(x=>x.ok).length;R.exp=R.exp.filter(x=>x.lp>R.loop);R.loop++;
+     say(ok===need?`All ${need} landed. Lovely.`:ok>=need*.7?`${ok} of ${need} landed. That’s coming together.`:ok?`${ok} of ${need} landed. Try a slower speed; it really helps.`:'Just listening is fine too. Join in with only the ding when you’re ready.');if(ok>=need*.7)done()}}
+   R.raf=requestAnimationFrame(fr)};
+ sched();R.iv=setInterval(sched,25);fr()};
+const aim=(msg)=>{while(!steps[run.step])run.step++;const s=steps[run.step];mark(s);now(run.step);say((msg?msg+' ':'')+`Next: ${word(s.k)}, ${hw(s.h)} hand.`)};
+const played=k=>{const same=s=>s.k===k||(isShell(s.k)&&isShell(k));
+ if(run&&S.mode==='step'){const s=steps[run.step];if(same(s)){document.querySelectorAll(`#strip [data-i="${run.step}"]`).forEach(e=>e.classList.add('hit'));run.step++;while(run.step<steps.length&&!steps[run.step])run.step++;
+   if(run.step>=steps.length){run.step=0;done();document.querySelectorAll('#strip .hit').forEach(e=>e.classList.remove('hit'));aim('You played the whole pattern.')}else aim()}
+  else aim(`That was ${word(k)}. No harm done.`);return hand(s.h)}
+ if(run&&run.along){const c=ac.currentTime-(ac.outputLatency||0);let b=null;for(const e of run.exp)if(!e.ok&&same(e.s)&&Math.abs(e.t-c)<.18&&(!b||Math.abs(e.t-c)<Math.abs(b.t-c)))b=e;
+  if(b){b.ok=true;const d=c-b.t;document.querySelectorAll(`#strip [data-i="${b.i}"]`).forEach(e=>e.classList.add('hit'));say(Math.abs(d)<.07?'Right on time.':d<0?'A touch early.':'A touch late.');return hand(b.s.h)}}};
+const strike=(k)=>{audio();let v=run&&run.along?1:.95;sound(k,0,v);if(rec)take.push({k,t:performance.now()-rec});const h=played(k);flash(k,h||(isShell(k)?null:null))};
+
+/* recorder */
+function endRec(){rec=null;$('rec').textContent='Record';$('play').disabled=!take.length;if(take.length){const z=take[0].t;take.forEach(x=>x.t-=z);done()}say(take.length?`Kept ${take.length} ${take.length===1?'touch':'touches'}. Press Play it back to hear them.`:'Nothing recorded yet. Tap the pan while recording.')}
+$('rec').onclick=()=>{audio();if(rec)return endRec();playT.forEach(clearTimeout);playT=[];take=[];rec=performance.now();$('rec').textContent='Stop recording';$('play').disabled=true;say('Recording. Play whenever you like.')};
+$('play').onclick=()=>{audio();playT.forEach(clearTimeout);playT=take.map(x=>setTimeout(()=>{if(x.k==='T'||x.k<notes.length){sound(x.k,0);flash(x.k)}},x.t+80));say('Playing your take.')};
+let idea=0;$('newidea').onclick=()=>$('idea').textContent=IDEAS[idea=(idea+1)%IDEAS.length];
+
+/* events */
+const pan=$('pan');
+pan.addEventListener('pointerdown',e=>{if(e.button)return;const g=e.target.closest('[data-k]');if(g)strike(+g.dataset.k);else if(e.target.closest('#shell'))strike('T');else return;if(e.pointerType==='mouse')e.preventDefault()});
+document.addEventListener('pointerup',()=>{if(ac&&ac.state!=='running')audio()});
+pan.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat){const g=e.target.closest('[data-k]');if(g)strike(+g.dataset.k)}});
+document.addEventListener('keydown',e=>{if(e.repeat&&e.key===' '&&!e.target.closest('button,input,select'))e.preventDefault();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input[type=text],select'))return;const k=e.key.toLowerCase();
+ if(k===' '){if(e.target.closest('button'))return;e.preventDefault();strike(0);return}
+ if(k==='g'||k==='h')return strike('T');for(let i=1;i<notes.length;i++)if(keyOf(i)===k){e.preventDefault();strike(i);return}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail)b.blur()});
+$('go').onclick=()=>{if(run){stop();say(READY[S.mode])}else start()};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const was=!!run;stop();S.mode=b.dataset.m;save();modeUI();if(was)start()});
+$('bpm').oninput=e=>{S.bpm[S.les]=+e.target.value;$('bpmo').textContent=e.target.value+' beats a minute';save()};
+$('prev').onclick=()=>load(S.les-1);$('next').onclick=()=>load(S.les+1);
+$('list').onclick=e=>{const b=e.target.closest('[data-go]');if(b){load(+b.dataset.go);scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+const repan=()=>{stop();take=[];$('play').disabled=true;drawPan();$('flip').setAttribute('aria-pressed',S.flip);$('flip').style.cssText=S.flip?'background:var(--btn);color:var(--btnink)':'';load(S.les)};
+$('scale').innerHTML=Object.entries(PANS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('scale').value=S.pan;
+$('notes').value=S.own||PANS.ckurd[1];$('own').hidden=S.pan!=='own';
+$('scale').onchange=e=>{S.pan=e.target.value;save();$('own').hidden=S.pan!=='own';notes=S.pan==='own'?parse($('notes').value)||notes:parse(PANS[S.pan][1]);repan()};
+$('own').onsubmit=e=>{e.preventDefault();const n=parse($('notes').value);if(!n){$('ownmsg').textContent='Please enter 7 to 10 notes with octave numbers, such as D3 A3 Bb3 C4.';return}S.own=$('notes').value;notes=n;save();$('ownmsg').textContent='Your pan is ready.';repan()};
+$('flip').onclick=()=>{S.flip=!S.flip;save();repan()};
+repan();
+}
+</script></body></html>
